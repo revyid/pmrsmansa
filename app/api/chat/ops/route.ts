@@ -64,8 +64,8 @@ export async function PATCH(req: Request) {
   try {
     const target = await payload.findByID({ collection: 'chat-messages', id })
     // Ensure ownership
-    if (typeof target.user === 'object' && target.user.id !== pUser.id) return NextResponse.json({ error: 'Bukan pesan Anda' }, { status: 403 })
-    if (typeof target.user !== 'object' && target.user !== pUser.id) return NextResponse.json({ error: 'Bukan pesan Anda' }, { status: 403 })
+    if (target.user !== null && typeof target.user === 'object' && target.user.id !== pUser.id) return NextResponse.json({ error: 'Bukan pesan Anda' }, { status: 403 })
+    if ((target.user === null || typeof target.user !== 'object') && target.user !== pUser.id) return NextResponse.json({ error: 'Bukan pesan Anda' }, { status: 403 })
     
     if (target.adminDeleted) return NextResponse.json({ error: 'Pesan telah dihapus paksa, tidak bisa diedit.' }, { status: 403 })
 
@@ -98,8 +98,8 @@ export async function DELETE(req: Request) {
   const payload = await getPayload({ config: configPromise })
   try {
     const target = await payload.findByID({ collection: 'chat-messages', id })
-    if (typeof target.user === 'object' && target.user.id !== pUser.id) return NextResponse.json({ error: 'Bukan pesan Anda' }, { status: 403 })
-    if (typeof target.user !== 'object' && target.user !== pUser.id) return NextResponse.json({ error: 'Bukan pesan Anda' }, { status: 403 })
+    if (target.user !== null && typeof target.user === 'object' && target.user.id !== pUser.id) return NextResponse.json({ error: 'Bukan pesan Anda' }, { status: 403 })
+    if ((target.user === null || typeof target.user !== 'object') && target.user !== pUser.id) return NextResponse.json({ error: 'Bukan pesan Anda' }, { status: 403 })
 
     await payload.delete({
       collection: 'chat-messages',
