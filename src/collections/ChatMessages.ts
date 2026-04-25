@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, Where } from 'payload'
 
 const BAD_WORDS = ['kasar', 'ngentot', 'bangsat', 'anjing', 'babi', 'goblok', 'tolol', 'memek', 'kontol']
 
@@ -20,17 +20,14 @@ export const ChatMessages: CollectionConfig = {
   },
   access: {
     read: ({ req: { user } }) => {
-      // If not logged in, only see non-deleted messages
-      if (!user) return { adminDeleted: { not_equals: true } }
-      // Admins see everything
+      if (!user) return { adminDeleted: { not_equals: true } } as Where
       if (user.collection === 'users') return true
-      // Public users see non-deleted ones, PLUS their own deleted ones
       return {
         or: [
           { adminDeleted: { not_equals: true } },
           { user: { equals: user.id } }
         ]
-      }
+      } as Where
     },
     create: ({ req: { user } }) => Boolean(user),
     update: () => false, // Handled via custom API endpoints
